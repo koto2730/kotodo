@@ -17,6 +17,7 @@ import com.mugime.kotodo.databinding.SheetFilterSortBinding;
 import com.mugime.kotodo.elements.Priority;
 import com.mugime.kotodo.ui.TodoFormatter;
 
+import java.util.LinkedHashSet;
 import java.util.List;
 
 /**
@@ -117,14 +118,26 @@ public class FilterSortSheet extends BottomSheetDialogFragment {
         ListOptions options = viewModel.getOptions();
         binding.chipsGroup.removeAllViews();
 
-        boolean hasGroups = groups != null && !groups.isEmpty();
+        LinkedHashSet<String> chipGroups = new LinkedHashSet<>();
+        if (groups != null) {
+            chipGroups.addAll(groups);
+        }
+        // Keep any currently selected group visible even if all todos in that group
+        // were just deleted, so the user can uncheck it individually as well as reset.
+        for (String selected : options.groups) {
+            if (!ListOptions.NO_GROUP.equals(selected)) {
+                chipGroups.add(selected);
+            }
+        }
+
+        boolean hasGroups = !chipGroups.isEmpty() || options.groups.contains(ListOptions.NO_GROUP);
         binding.labelGroup.setVisibility(hasGroups ? View.VISIBLE : View.GONE);
         binding.chipsGroup.setVisibility(hasGroups ? View.VISIBLE : View.GONE);
         if (!hasGroups) {
             return;
         }
 
-        for (String group : groups) {
+        for (String group : chipGroups) {
             addGroupChip(group, group, options.groups.contains(group));
         }
         addGroupChip(ListOptions.NO_GROUP, getString(R.string.filter_no_group),

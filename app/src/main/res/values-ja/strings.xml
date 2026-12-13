@@ -24,7 +24,8 @@
     <string name="action_toggle_complete">完了にする</string>
     <string name="action_import_merge">追加</string>
     <string name="action_import_replace">全置換</string>
-    <string name="action_clear_completed">すべて削除</string>
+    <string name="action_clear_all">すべて削除</string>
+    <string name="action_clear_filtered">表示中を削除</string>
 
     <!-- リスト -->
     <string name="empty_list">Todoはありません。+ で追加できます。</string>
@@ -75,8 +76,22 @@
     <!-- ダイアログ -->
     <string name="dialog_delete_title">このTodoを削除しますか?</string>
     <string name="dialog_delete_message">「%s」を削除します。</string>
+    <string name="dialog_clear_all_title">すべてのTodoを削除しますか?</string>
+    <string name="dialog_clear_filtered_title">表示中のTodoを削除しますか?</string>
     <string name="dialog_clear_completed_title">完了済みのTodoをすべて削除しますか?</string>
-    <string name="dialog_clear_completed_message">完了済みの %d 件を削除します。</string>
+    <string name="dialog_clear_completed_filtered_title">表示中の完了済みTodoを削除しますか?</string>
+    <plurals name="dialog_clear_all_message">
+        <item quantity="other">すべてのTodo (%d 件) を削除します。</item>
+    </plurals>
+    <plurals name="dialog_clear_filtered_message">
+        <item quantity="other">フィルタで表示中の %d 件を削除します。</item>
+    </plurals>
+    <plurals name="dialog_clear_completed_message">
+        <item quantity="other">完了済みの %d 件を削除します。</item>
+    </plurals>
+    <plurals name="dialog_clear_completed_filtered_message">
+        <item quantity="other">フィルタで表示中の完了済み %d 件を削除します。</item>
+    </plurals>
     <string name="dialog_import_title">CSVインポート</string>
     <string name="dialog_import_message">%1$d 件のTodoが見つかりました (%2$d 行スキップ)。今のリストに追加しますか、それとも全置換しますか?</string>
 
@@ -90,7 +105,7 @@
     <plurals name="export_done">
         <item quantity="other">%d 件をエクスポートしました</item>
     </plurals>
-    <plurals name="completed_cleared">
+    <plurals name="todos_cleared">
         <item quantity="other">%d 件を削除しました</item>
     </plurals>
 

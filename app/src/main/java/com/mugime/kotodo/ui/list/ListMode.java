@@ -9,6 +9,11 @@ public enum ListMode {
     /** Only 完了済み items. */
     COMPLETED;
 
+    /** Whether the toolbar's bulk-delete action is available on this screen. */
+    public boolean supportsBulkDelete() {
+        return this == ALL || this == COMPLETED;
+    }
+
     public static ListMode parse(String raw) {
         if (raw != null) {
             for (ListMode mode : values()) {

@@ -61,6 +61,7 @@ public class TodoListFragment extends Fragment implements TodoAdapter.Listener {
     private FragmentTodoListBinding binding;
     private TodoListViewModel viewModel;
     private TodoAdapter adapter;
+    private boolean lastMenuFiltering = false;
 
     private final ActivityResultLauncher<String[]> importPicker =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::onCsvPicked);
@@ -167,9 +168,14 @@ public class TodoListFragment extends Fragment implements TodoAdapter.Listener {
         boolean empty = todos == null || todos.isEmpty();
         binding.emptyView.setVisibility(empty ? View.VISIBLE : View.GONE);
         binding.todoList.setVisibility(empty ? View.GONE : View.VISIBLE);
-        binding.emptyView.setText(viewModel.getOptions().isFiltering()
+        boolean filtering = viewModel.getOptions().isFiltering();
+        binding.emptyView.setText(filtering
                 ? R.string.empty_filtered
                 : R.string.empty_list);
+        if (viewModel.getMode().supportsBulkDelete() && filtering != lastMenuFiltering) {
+            lastMenuFiltering = filtering;
+            requireActivity().invalidateOptionsMenu();
+        }
     }
 
     private void attachSwipeHelper() {
@@ -255,13 +261,32 @@ public class TodoListFragment extends Fragment implements TodoAdapter.Listener {
             @Override
             public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
                 inflater.inflate(R.menu.todo_list, menu);
+                ListMode mode = viewModel.getMode();
                 MenuItem pickDate = menu.findItem(R.id.action_pick_date);
                 if (pickDate != null) {
-                    pickDate.setVisible(viewModel.getMode() == ListMode.TODAY);
+                    pickDate.setVisible(mode == ListMode.TODAY);
                 }
-                MenuItem clearCompleted = menu.findItem(R.id.action_clear_completed);
-                if (clearCompleted != null) {
-                    clearCompleted.setVisible(viewModel.getMode() == ListMode.COMPLETED);
+                MenuItem clearVisible = menu.findItem(R.id.action_clear_visible);
+                if (clearVisible != null) {
+                    boolean showClear = mode.supportsBulkDelete();
+                    clearVisible.setVisible(showClear);
+                    if (showClear) {
+                        lastMenuFiltering = viewModel.getOptions().isFiltering();
+                        clearVisible.setTitle(lastMenuFiltering
+                                ? R.string.action_clear_filtered
+                                : R.string.action_clear_all);
+                    }
+                }
+            }
+
+            @Override
+            public void onPrepareMenu(@NonNull Menu menu) {
+                MenuItem clearVisible = menu.findItem(R.id.action_clear_visible);
+                if (clearVisible != null && clearVisible.isVisible()) {
+                    lastMenuFiltering = viewModel.getOptions().isFiltering();
+                    clearVisible.setTitle(lastMenuFiltering
+                            ? R.string.action_clear_filtered
+                            : R.string.action_clear_all);
                 }
             }
 
@@ -286,8 +311,8 @@ public class TodoListFragment extends Fragment implements TodoAdapter.Listener {
                     exportPicker.launch(TodoCsv.suggestedFileName(DateUtils.today()));
                     return true;
                 }
-                if (id == R.id.action_clear_completed) {
-                    confirmClearCompleted();
+                if (id == R.id.action_clear_visible) {
+                    confirmClearVisible();
                     return true;
                 }
                 return false;
@@ -337,31 +362,55 @@ public class TodoListFragment extends Fragment implements TodoAdapter.Listener {
     }
 
     /**
-     * "すべて削除" on the 完了済み screen. Deletes exactly what is on screen right now
-     * (respecting any priority/group filter the user has set), not every completed
-     * todo in the database, so it matches what the user is looking at.
+     * Bulk-deletes the items currently visible on the すべて or 完了済み screen.
+     * Deletes exactly what is on screen right now (respecting any active filter the
+     * user has set), so clearing all filters acts as an all-clear while active
+     * filters only remove the filtered subset.
      */
-    private void confirmClearCompleted() {
-        List<Todo> current = adapter.getCurrentList();
-        if (current.isEmpty()) {
+    private void confirmClearVisible() {
+        List<Todo> current = viewModel.getVisibleTodos().getValue();
+        if (current == null || current.isEmpty()) {
             return;
         }
         List<Todo> toDelete = new ArrayList<>(current);
+        boolean completedOnly = viewModel.getMode() == ListMode.COMPLETED;
+        boolean filtering = viewModel.getOptions().isFiltering();
+
+        int titleRes;
+        int messagePluralRes;
+        if (completedOnly) {
+            titleRes = filtering
+                    ? R.string.dialog_clear_completed_filtered_title
+                    : R.string.dialog_clear_completed_title;
+            messagePluralRes = filtering
+                    ? R.plurals.dialog_clear_completed_filtered_message
+                    : R.plurals.dialog_clear_completed_message;
+        } else {
+            titleRes = filtering
+                    ? R.string.dialog_clear_filtered_title
+                    : R.string.dialog_clear_all_title;
+            messagePluralRes = filtering
+                    ? R.plurals.dialog_clear_filtered_message
+                    : R.plurals.dialog_clear_all_message;
+        }
+
+        String message = getResources().getQuantityString(
+                messagePluralRes, toDelete.size(), toDelete.size());
         new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.dialog_clear_completed_title)
-                .setMessage(getString(R.string.dialog_clear_completed_message, toDelete.size()))
+                .setTitle(titleRes)
+                .setMessage(message)
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.action_delete, (dialog, which) -> clearCompletedWithUndo(toDelete))
+                .setPositiveButton(R.string.action_delete, (dialog, which) -> clearVisibleWithUndo(toDelete))
                 .show();
     }
 
-    private void clearCompletedWithUndo(List<Todo> todos) {
+    private void clearVisibleWithUndo(List<Todo> todos) {
         viewModel.deleteAll(todos, () -> {
             if (binding == null) {
                 return;
             }
             String message = getResources().getQuantityString(
-                    R.plurals.completed_cleared, todos.size(), todos.size());
+                    R.plurals.todos_cleared, todos.size(), todos.size());
             Snackbar bar = Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG)
                     .setAction(R.string.action_undo, v -> viewModel.restoreAll(todos));
             anchorToFab(bar);

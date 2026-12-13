@@ -33,7 +33,7 @@ public interface TodoDao {
     @Delete
     void delete(Todo todo);
 
-    /** Bulk delete used by the "clear completed" action; overloaded on parameter type. */
+    /** Bulk delete used by the list screens' clear action; overloaded on parameter type. */
     @Delete
     void delete(List<Todo> todos);
 
