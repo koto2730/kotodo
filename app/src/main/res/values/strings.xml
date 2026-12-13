@@ -26,7 +26,8 @@
     <string name="action_toggle_complete">Mark as done</string>
     <string name="action_import_merge">Add</string>
     <string name="action_import_replace">Replace all</string>
-    <string name="action_clear_completed">Clear all</string>
+    <string name="action_clear_all">Clear all</string>
+    <string name="action_clear_filtered">Delete displayed</string>
 
     <!-- List -->
     <string name="empty_list">Nothing to do. Tap + to add a todo.</string>
@@ -77,8 +78,26 @@
     <!-- Dialogs -->
     <string name="dialog_delete_title">Delete this todo?</string>
     <string name="dialog_delete_message">"%s" will be removed.</string>
+    <string name="dialog_clear_all_title">Delete all todos?</string>
+    <string name="dialog_clear_filtered_title">Delete displayed todos?</string>
     <string name="dialog_clear_completed_title">Delete all completed todos?</string>
-    <string name="dialog_clear_completed_message">%d completed todos will be removed.</string>
+    <string name="dialog_clear_completed_filtered_title">Delete displayed completed todos?</string>
+    <plurals name="dialog_clear_all_message">
+        <item quantity="one">%d todo will be removed.</item>
+        <item quantity="other">All %d todos will be removed.</item>
+    </plurals>
+    <plurals name="dialog_clear_filtered_message">
+        <item quantity="one">%d displayed todo will be removed.</item>
+        <item quantity="other">%d displayed todos will be removed.</item>
+    </plurals>
+    <plurals name="dialog_clear_completed_message">
+        <item quantity="one">%d completed todo will be removed.</item>
+        <item quantity="other">%d completed todos will be removed.</item>
+    </plurals>
+    <plurals name="dialog_clear_completed_filtered_message">
+        <item quantity="one">%d displayed completed todo will be removed.</item>
+        <item quantity="other">%d displayed completed todos will be removed.</item>
+    </plurals>
     <string name="dialog_import_title">Import CSV</string>
     <string name="dialog_import_message">%1$d todos found, %2$d rows skipped. Add them to the current list, or replace everything?</string>
 
@@ -94,7 +113,7 @@
         <item quantity="one">%d todo exported</item>
         <item quantity="other">%d todos exported</item>
     </plurals>
-    <plurals name="completed_cleared">
+    <plurals name="todos_cleared">
         <item quantity="one">%d todo deleted</item>
         <item quantity="other">%d todos deleted</item>
     </plurals>

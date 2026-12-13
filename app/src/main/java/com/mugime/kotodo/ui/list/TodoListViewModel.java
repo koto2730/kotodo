@@ -176,7 +176,7 @@ public class TodoListViewModel extends AndroidViewModel {
         repository.restore(todo);
     }
 
-    /** Deletes every todo currently passed in, e.g. all completed items on screen. */
+    /** Deletes every todo currently passed in, e.g. all visible items on screen. */
     public void deleteAll(@NonNull List<Todo> todos, @Nullable Runnable onDone) {
         repository.deleteAll(todos, onDone);
     }

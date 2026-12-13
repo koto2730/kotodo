@@ -20,10 +20,10 @@
         android:id="@+id/action_export_csv"
         android:title="@string/action_export_csv"
         app:showAsAction="never" />
-    <!-- Visible only on the 完了済み screen; see TodoListFragment#setUpMenu. -->
+    <!-- Visible on the すべて and 完了済み screens; see TodoListFragment#setUpMenu. -->
     <item
-        android:id="@+id/action_clear_completed"
+        android:id="@+id/action_clear_visible"
         android:icon="@drawable/ic_delete"
-        android:title="@string/action_clear_completed"
+        android:title="@string/action_clear_all"
         app:showAsAction="ifRoom" />
 </menu>

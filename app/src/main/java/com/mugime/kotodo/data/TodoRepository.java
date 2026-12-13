@@ -148,7 +148,7 @@ public class TodoRepository {
         });
     }
 
-    /** Bulk delete backing the completed screen's "clear all" action. */
+    /** Bulk delete backing the "all" and "completed" screens' clear action. */
     public void deleteAll(@NonNull List<Todo> todos, @Nullable Runnable callback) {
         io.execute(() -> {
             db.runInTransaction(() -> {
@@ -192,16 +192,16 @@ public class TodoRepository {
     public void restoreAll(@NonNull List<Todo> todos) {
         io.execute(() -> {
             db.runInTransaction(() -> {
+                dao.insertAll(todos);
                 for (Todo todo : todos) {
                     if (todo.parentTodoId != null) {
                         Todo parent = dao.findById(todo.parentTodoId);
-                        if (parent != null) {
+                        if (parent != null && !parent.followUpCreated) {
                             parent.followUpCreated = true;
                             dao.update(parent);
                         }
                     }
                 }
-                dao.insertAll(todos);
             });
             afterWrite();
         });
